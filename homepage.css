@@ -1,0 +1,262 @@
+/* Homepage - To Do List only.
+   Navigation styles are left to navbar.js / its own CSS. */
+
+:root {
+  --bg: #f4f4f7;
+  --card: #ffffff;
+  --text: #1f1f2b;
+  --muted: #6b6b7a;
+  --border: #e4e4ec;
+  --accent: #4f46e5;
+  --accent-hover: #4338ca;
+  --danger: #dc2626;
+  --radius: 12px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Poppins", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.container {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.todo-page {
+  padding: 48px 0 64px;
+}
+
+.todo-app {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+}
+
+.todo-heading {
+  margin: 0;
+  font-size: 2rem;
+  line-height: 1.2;
+}
+
+.todo-subheading {
+  margin: 6px 0 24px;
+  color: var(--muted);
+  font-weight: 300;
+}
+
+.todo-form {
+  display: flex;
+  gap: 10px;
+}
+
+.todo-form input,
+.todo-priority-select {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 14px;
+  font: inherit;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  outline: none;
+}
+
+.todo-form input:focus,
+.todo-priority-select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+}
+
+.todo-priority-select {
+  flex: 0 0 auto;
+  background: #fff;
+  cursor: pointer;
+}
+
+.todo-add-btn {
+  padding: 12px 18px;
+  font: inherit;
+  font-weight: 600;
+  color: #fff;
+  background: var(--accent);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.todo-add-btn:hover {
+  background: var(--accent-hover);
+}
+
+.todo-filters {
+  display: flex;
+  gap: 8px;
+  margin: 20px 0 12px;
+}
+
+.todo-filter-btn {
+  padding: 7px 14px;
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.todo-filter-btn.active {
+  color: #fff;
+  background: var(--text);
+  border-color: var(--text);
+}
+
+.todo-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--border);
+}
+
+.todo-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 2px;
+  border-bottom: 1px solid var(--border);
+}
+
+.todo-item input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.todo-text {
+  flex: 1;
+  min-width: 0;
+  word-break: break-word;
+}
+
+.todo-priority {
+  flex-shrink: 0;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.todo-priority-low {
+  color: #166534;
+  background: #dcfce7;
+}
+
+.todo-priority-medium {
+  color: #1d4ed8;
+  background: #dbeafe;
+}
+
+.todo-priority-high {
+  color: #9a3412;
+  background: #ffedd5;
+}
+
+.todo-priority-crucial {
+  color: #b91c1c;
+  background: #fee2e2;
+}
+
+.todo-item.completed .todo-text {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.todo-delete-btn {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.todo-delete-btn:hover {
+  color: var(--danger);
+  background: #fef2f2;
+}
+
+.todo-empty {
+  margin: 24px 0 8px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.todo-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 18px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.todo-clear-btn {
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--muted);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 4px 0;
+}
+
+.todo-clear-btn:hover {
+  color: var(--danger);
+}
+
+@media (max-width: 480px) {
+  .todo-page {
+    padding-top: 24px;
+  }
+
+  .todo-app {
+    padding: 20px 16px;
+  }
+
+  .todo-form {
+    flex-direction: column;
+  }
+
+  .todo-add-btn {
+    width: 100%;
+  }
+}
