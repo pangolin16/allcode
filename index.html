@@ -51,6 +51,18 @@
             </button>
           </form>
 
+          <div class="todo-cloud-actions">
+            <button type="button" id="todo-import" class="todo-cloud-btn" disabled>
+              Import from cloud
+            </button>
+            <button type="button" id="todo-export" class="todo-cloud-btn" disabled>
+              Export to cloud
+            </button>
+          </div>
+          <p id="todo-cloud-status" class="todo-cloud-status" role="status" aria-live="polite">
+            Sign in with the account button to import or export tasks.
+          </p>
+
           <div class="todo-filters" role="group" aria-label="Filter tasks">
             <button type="button" class="todo-filter-btn active" data-filter="all">All</button>
             <button type="button" class="todo-filter-btn" data-filter="active">Active</button>
@@ -71,6 +83,6 @@
       </div>
     </main>
 
-    <script src="homepage.js"></script>
+    <script type="module" src="homepage.js"></script>
   </body>
 </html>

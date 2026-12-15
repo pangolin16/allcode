@@ -110,6 +110,40 @@ body {
   background: var(--accent-hover);
 }
 
+.todo-cloud-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.todo-cloud-btn {
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--accent);
+  background: #fff;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.todo-cloud-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.todo-cloud-status {
+  min-height: 1.25em;
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.todo-cloud-status.error {
+  color: var(--danger);
+}
+
 .todo-filters {
   display: flex;
   gap: 8px;
