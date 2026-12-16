@@ -447,14 +447,7 @@ function addRecurringEvents(title, from, to, startDateStr, endDateStr, weekdays,
   if (intervalDays) cur.setDate(cur.getDate() + intervalDays - 1);
 
   while (cur <= end) {
-    const isFirstOrThirdThursday = cur.getDay() === 4 &&
-      (cur.getDate() <= 7 || (cur.getDate() >= 15 && cur.getDate() <= 21));
-    const isOccurrence = intervalDays !== null ||
-      (frequency === 'first-third-thursday'
-        ? isFirstOrThirdThursday
-        : weekdays.includes(cur.getDay()));
-
-    if (isOccurrence) {
+    if (intervalDays || weekdays.includes(cur.getDay())) {
       const d = cur.getDate();
       const m = cur.getMonth() + 1;
       const y = cur.getFullYear();
