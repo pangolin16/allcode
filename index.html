@@ -1,76 +1,80 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>To Do List</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap"
-      rel="stylesheet"
-    />
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"
-      integrity="sha512-z3gLpd7yknf1YoNbCzqRKc4qyor8gaKU1qmn+CShxbuBusANI9QpRohGBreCFkKxLhei6S9CQXFEbbKuqLg0DA=="
-      crossorigin="anonymous"
-      referrerpolicy="no-referrer"
-    />
-    <link rel="stylesheet" href="homepage.css" />
-    <link rel="shortcut icon" href="images/panlog.jpg" type="image/x-icon" />
-  </head>
-  <body>
-    <script src="navbar.js"></script>
 
-    <!-- To Do List -->
-    <main class="todo-page">
-      <div class="container">
-        <section class="todo-app" aria-labelledby="todo-heading">
-          <h1 id="todo-heading" class="todo-heading">To Do List</h1>
-          <p class="todo-subheading">Add a task, tick it off when it is done.</p>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>To Do List</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"
+    integrity="sha512-z3gLpd7yknf1YoNbCzqRKc4qyor8gaKU1qmn+CShxbuBusANI9QpRohGBreCFkKxLhei6S9CQXFEbbKuqLg0DA=="
+    crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link rel="stylesheet" href="pageV2.css" />
+  <link rel="stylesheet" href="homepage.css" />
+  <link rel="shortcut icon" href="images/panlog.jpg" type="image/x-icon" />
+</head>
 
-          <form id="todo-form" class="todo-form" autocomplete="off">
-            <label class="sr-only" for="todo-input">New task</label>
-            <input
-              id="todo-input"
-              type="text"
-              placeholder="What needs to be done?"
-              maxlength="120"
-            />
-            <label class="sr-only" for="todo-priority">Task priority</label>
-            <select id="todo-priority" class="todo-priority-select" required>
-              <option value="low">Low</option>
-              <option value="medium" selected>Medium</option>
-              <option value="high">High</option>
-              <option value="crucial">Crucial</option>
-            </select>
-            <button type="submit" class="todo-add-btn">
-              <i class="fa-solid fa-plus" aria-hidden="true"></i>
-              Add
-            </button>
-          </form>
+<body>
+  <script src="navbar.js"></script>
 
-          <div class="todo-filters" role="group" aria-label="Filter tasks">
-            <button type="button" class="todo-filter-btn active" data-filter="all">All</button>
-            <button type="button" class="todo-filter-btn" data-filter="active">Active</button>
-            <button type="button" class="todo-filter-btn" data-filter="completed">Completed</button>
-          </div>
+  <!-- To Do List -->
+  <main class="todo-page">
+    <div class="container">
+      <section class="todo-app" aria-labelledby="todo-heading">
+        <h1 id="todo-heading" class="todo-heading">To Do List</h1>
+        <p class="todo-subheading">Add a task, tick it off when it is done.</p>
 
-          <ul id="todo-list" class="todo-list" aria-live="polite"></ul>
+        <form id="todo-form" class="todo-form" autocomplete="off">
+          <label class="sr-only" for="todo-input">New task</label>
+          <input id="todo-input" type="text" placeholder="What needs to be done?" maxlength="120" />
+          <label class="sr-only" for="todo-priority">Task priority</label>
+          <select id="todo-priority" class="todo-priority-select" required>
+            <option value="low">Low</option>
+            <option value="medium" selected>Medium</option>
+            <option value="high">High</option>
+            <option value="crucial">Crucial</option>
+          </select>
+          <button type="submit" class="todo-add-btn">
+            <i class="fa-solid fa-plus" aria-hidden="true"></i>
+            Add
+          </button>
+        </form>
 
-          <p id="todo-empty" class="todo-empty">No tasks yet. Add your first one above.</p>
+        <div class="todo-cloud-actions">
+          <button type="button" id="todo-import" class="todo-cloud-btn" disabled>
+            Import from cloud
+          </button>
+          <button type="button" id="todo-export" class="todo-cloud-btn" disabled>
+            Export to cloud
+          </button>
+        </div>
+        <p id="todo-cloud-status" class="todo-cloud-status" role="status" aria-live="polite">
+          Sign in with the account button to import or export tasks.
+        </p>
 
-          <div class="todo-footer">
-            <span id="todo-count">0 tasks left</span>
-            <button type="button" id="todo-clear-completed" class="todo-clear-btn">
-              Clear completed
-            </button>
-          </div>
-        </section>
-      </div>
-    </main>
+        <div class="todo-filters" role="group" aria-label="Filter tasks">
+          <button type="button" class="todo-filter-btn active" data-filter="all">All</button>
+          <button type="button" class="todo-filter-btn" data-filter="active">Active</button>
+          <button type="button" class="todo-filter-btn" data-filter="completed">Completed</button>
+        </div>
 
-    <script src="homepage.js"></script>
-  </body>
+        <ul id="todo-list" class="todo-list" aria-live="polite"></ul>
+
+        <p id="todo-empty" class="todo-empty">No tasks yet. Add your first one above.</p>
+
+        <div class="todo-footer">
+          <span id="todo-count">0 tasks left</span>
+          <button type="button" id="todo-clear-completed" class="todo-clear-btn">
+            Clear completed
+          </button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script type="module" src="homepage.js"></script>
+</body>
+
 </html>
