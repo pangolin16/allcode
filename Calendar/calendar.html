@@ -3,9 +3,14 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Calendar</title>
     <link rel="stylesheet" href="calendar.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet" />
+    <style>
+        #saveBtn:disabled { opacity: 0.5; cursor: not-allowed; }
+        #login-error { color: #c0392b; font-size: 0.9rem; max-width: 320px; text-align: center; min-height: 1.2em; }
+    </style>
 </head>
 <body>
 
@@ -14,6 +19,7 @@
     <button id="google-signin-btn" style="display: flex; align-items: center; gap: 10px; padding: 12px 24px; background: #fff; border: 1px solid #ddd; border-radius: 6px; cursor: pointer;">
       <i class="fa-brands fa-google"></i> Sign in with Google
     </button>
+    <div id="login-error"></div>
   </div>
 
   <div id="content" style="display: none;">
@@ -36,7 +42,8 @@
                 <div class="days"></div>
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
                     <button class="today-btn">Today</button>
-                    <button id="saveBtn" onclick="saveToFirestore()" style="background: var(--primary-clr); color: #fff; border: none; padding: 6px 15px; border-radius: 20px; cursor: pointer;">Save</button>
+                    <!-- Disabled until Firestore data has finished loading, so an empty local copy can't overwrite the cloud copy -->
+                    <button id="saveBtn" onclick="saveToFirestore()" disabled style="background: var(--primary-clr); color: #fff; border: none; padding: 6px 15px; border-radius: 20px; cursor: pointer;">Save</button>
                     <a href="../index.html" style="color: var(--primary-clr);"><i class="fa fa-home"></i></a>
                 </div>
             </div>
@@ -106,9 +113,19 @@
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-app.js";
     import { getFirestore, collection, getDocs, setDoc, doc } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-firestore.js";
-    import { getAuth, GoogleAuthProvider, signInWithRedirect, getRedirectResult, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-auth.js";
+    import {
+        getAuth,
+        GoogleAuthProvider,
+        signInWithPopup,
+        signInWithRedirect,
+        getRedirectResult,
+        onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-auth.js";
 
     const firebaseConfig = {
+        // Tip: if you host this app on Firebase Hosting (or proxy /__/auth/* to
+        // pangolin-f37fa.firebaseapp.com), set authDomain to your own domain.
+        // That makes redirect sign-in same-origin and immune to browser storage partitioning.
         apiKey: "AIzaSyCkKS79ztaGyEDS29mKAgo_3-fnXTfmyro",
         authDomain: "pangolin-f37fa.firebaseapp.com",
         projectId: "pangolin-f37fa",
@@ -121,14 +138,32 @@
     const db = getFirestore(app);
     const auth = getAuth(app);
     const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
 
-    getRedirectResult(auth).catch(console.error);
+    const loginError = document.getElementById('login-error');
+    const saveBtn = document.getElementById('saveBtn');
+    let dataLoaded = false;
+
+    function showLoginError(message) {
+        loginError.textContent = message || "";
+    }
+
+    // Only needed for the redirect fallback (e.g. Android WebView / popup blocked)
+    getRedirectResult(auth).catch((err) => {
+        console.error(err);
+        showLoginError("Sign-in failed: " + (err.code || err.message));
+    });
 
     onAuthStateChanged(auth, async (user) => {
         if (user) {
+            showLoginError("");
             document.getElementById('login-gate').style.display = 'none';
             document.getElementById('content').style.display = 'block';
-            await loadFromFirestore();
+
+            dataLoaded = false;
+            saveBtn.disabled = true;
+            const ok = await loadFromFirestore();
+
             // Refresh calendar after data is loaded from Firestore
             if (typeof window.getEvents === 'function') {
                 window.getEvents();
@@ -138,17 +173,49 @@
                 window.initCalendar();
                 console.log("Calendar re-initialized");
             }
+
+            // Enable Save only after a successful load
+            dataLoaded = ok;
+            saveBtn.disabled = !ok;
         } else {
+            dataLoaded = false;
+            saveBtn.disabled = true;
             document.getElementById('login-gate').style.display = 'flex';
             document.getElementById('content').style.display = 'none';
         }
     });
 
-    document.getElementById('google-signin-btn').addEventListener('click', () => {
-        signInWithRedirect(auth, provider).catch(console.error);
+    document.getElementById('google-signin-btn').addEventListener('click', async () => {
+        showLoginError("");
+        try {
+            await signInWithPopup(auth, provider);
+            // onAuthStateChanged takes it from here
+        } catch (err) {
+            const fallbackCodes = [
+                'auth/popup-blocked',
+                'auth/operation-not-supported-in-this-environment'
+            ];
+            const ignoredCodes = [
+                'auth/popup-closed-by-user',
+                'auth/cancelled-popup-request'
+            ];
+            if (fallbackCodes.includes(err.code)) {
+                signInWithRedirect(auth, provider).catch((e) => {
+                    console.error(e);
+                    showLoginError("Sign-in failed: " + (e.code || e.message));
+                });
+            } else if (!ignoredCodes.includes(err.code)) {
+                console.error(err);
+                showLoginError("Sign-in failed: " + (err.code || err.message));
+            }
+        }
     });
 
     window.saveToFirestore = async function() {
+        if (!dataLoaded) {
+            alert("Calendar data hasn't finished loading yet. Please wait a moment and try again.");
+            return;
+        }
         const eventsArray = JSON.parse(localStorage.getItem("events") || "[]");
         const eventsObject = {};
         eventsArray.forEach(item => {
@@ -158,9 +225,13 @@
         try {
             await setDoc(doc(db, "calendar0", "calDec"), eventsObject);
             alert("Saved successfully!");
-        } catch (error) { console.error(error); }
+        } catch (error) {
+            console.error(error);
+            alert("Save failed: " + (error.code || error.message));
+        }
     };
 
+    // Returns true if the load succeeded (even if the collection is empty), false on error
     async function loadFromFirestore() {
         console.log("Attempting to fetch from Firestore collection: 'calendar0'");
         try {
@@ -170,12 +241,12 @@
             const eventsArray = [];
             if (querySnapshot.empty) {
                 console.warn("No documents found in 'calendar0' collection.");
-                return;
+                return true;
             }
 
-            querySnapshot.forEach((doc) => {
-                const data = doc.data();
-                console.log("Processing document:", doc.id, "Data keys count:", Object.keys(data).length);
+            querySnapshot.forEach((docSnap) => {
+                const data = docSnap.data();
+                console.log("Processing document:", docSnap.id, "Data keys count:", Object.keys(data).length);
                 for (const key in data) {
                     const parts = key.split('-');
                     if (parts.length === 3) {
@@ -191,11 +262,13 @@
             } else {
                 console.log("No valid events found inside the documents.");
             }
+            return true;
         } catch (error) {
             console.error("CRITICAL Firestore load error:", error.code, error.message);
             if (error.code === 'permission-denied') {
                 alert("Firestore Error: Permission Denied. Please ensure your Firestore security rules allow 'read' for the 'calendar0' collection.");
             }
+            return false;
         }
     }
 </script>
